@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load formatting %}
+
+{% block title %}История продаж — СВЕТОТЕХ{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'partners:list' %}">Партнёры</a>
+    <span>/</span>
+    <span>История продаж</span>
+</div>
+
+<div class="page-head">
+    <div class="page-head__text">
+        <p class="eyebrow">Реализация продукции</p>
+        <h1>История продаж</h1>
+        <p class="lead">{{ partner.name }} · {{ partner.partner_type.name }}</p>
+    </div>
+    <div class="page-head__actions">
+        <a class="btn btn-secondary" href="{% url 'partners:sales_export' partner.pk %}">Экспорт в CSV</a>
+        <a class="btn btn-link" href="{% url 'partners:list' %}">Назад к списку</a>
+    </div>
+</div>
+
+<div class="partner-summary">
+    <div class="partner-summary__identity">
+        <div class="avatar avatar--lg">
+            {% if partner.logo %}
+                <img src="{{ partner.logo.url }}" alt="Логотип {{ partner.name }}">
+            {% else %}
+                {{ partner.initials }}
+            {% endif %}
+        </div>
+        <div>
+            <span class="chip">{{ partner.partner_type.name }}</span>
+            <h2 class="partner-summary__name">{{ partner.name }}</h2>
+            <p class="partner-summary__director">{{ partner.director_full_name }}, директор</p>
+        </div>
+    </div>
+
+    <dl class="contacts">
+        <div>
+            <dt>Телефон</dt>
+            <dd><a href="tel:{{ partner.phone }}">{{ partner.phone }}</a></dd>
+        </div>
+        <div>
+            <dt>Email</dt>
+            <dd>
+                {% if partner.email %}
+                    <a href="mailto:{{ partner.email }}">{{ partner.email }}</a>
+                {% else %}
+                    —
+                {% endif %}
+            </dd>
+        </div>
+        <div>
+            <dt>Юридический адрес</dt>
+            <dd>{{ partner.legal_address }}</dd>
+        </div>
+        <div>
+            <dt>ИНН</dt>
+            <dd>{{ partner.inn|default:"—" }}</dd>
+        </div>
+    </dl>
+
+    <div class="summary-stats">
+        <div class="summary-stat">
+            <span>Продано всего</span>
+            <strong>{{ total_quantity|ru_int }}</strong> <small>ед.</small>
+        </div>
+        <div class="summary-stat">
+            <span>Индивидуальная скидка</span>
+            <strong class="summary-stat__discount">{{ discount }}%</strong>
+        </div>
+        <div class="summary-stat">
+            <span>Объём реализации</span>
+            <strong>{{ total_revenue|ru_money }}</strong> <small>₽</small>
+        </div>
+        <div class="summary-stat">
+            <span>Рейтинг</span>
+            <strong>{{ partner.rating }}</strong> <small>/ 100</small>
+        </div>
+    </div>
+</div>
+
+<div class="panel panel--table">
+    <div class="panel__head panel__head--row">
+        <div>
+            <h2 class="panel__title">Реализованная продукция</h2>
+            <p class="panel__hint">Наименование, количество и дата каждой продажи. Скидка пересчитывается по сумме этих операций.</p>
+        </div>
+        <span class="badge">{{ sales|length }} операций</span>
+    </div>
+
+    {% if sales %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Продукция</th>
+                        <th>Артикул</th>
+                        <th class="num">Количество, ед.</th>
+                        <th>Дата продажи</th>
+                        <th class="num">Цена, ₽</th>
+                        <th class="num">Сумма, ₽</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                        <tr>
+                            <td class="muted">{{ forloop.counter }}</td>
+                            <td>
+                                <span class="product-name">{{ sale.product.name }}</span>
+                                <span class="product-meta">{{ sale.product.power_w }} Вт · {{ sale.product.color_temperature_k }} К</span>
+                            </td>
+                            <td><span class="article">{{ sale.product.article }}</span></td>
+                            <td class="num">{{ sale.quantity|ru_int }}</td>
+                            <td>{{ sale.sale_date|date:"d.m.Y" }}</td>
+                            <td class="num">{{ sale.unit_price|ru_money }}</td>
+                            <td class="num strong">{{ sale.total|ru_money }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="tfoot-label">Итого за весь период</td>
+                        <td class="num">{{ total_quantity|ru_int }}</td>
+                        <td></td>
+                        <td></td>
+                        <td class="num">{{ total_revenue|ru_money }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state empty-state--compact">
+            <h2>Продаж пока нет</h2>
+            <p>У этого партнёра ещё не зарегистрировано ни одной реализации продукции, поэтому скидка равна 0 %.</p>
+            <a class="btn btn-secondary" href="{% url 'partners:list' %}">Вернуться к списку</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="error-page">
+    <span class="error-page__code">500</span>
+    <h1>Внутренняя ошибка</h1>
+    <p>При обработке запроса произошла ошибка. Данные не потеряны. Обновите страницу или вернитесь к списку партнёров.</p>
+    <a class="btn btn-primary" href="{% url 'partners:list' %}">К списку партнёров</a>
+</section>
+{% endblock %}

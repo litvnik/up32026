@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Редактирование партнёра{% else %}Новый партнёр{% endif %} — СВЕТОТЕХ{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'partners:list' %}">Партнёры</a>
+    <span>/</span>
+    <span>{% if is_edit %}Редактирование{% else %}Новый партнёр{% endif %}</span>
+</div>
+
+<div class="page-head">
+    <div class="page-head__text">
+        <p class="eyebrow">{% if is_edit %}Карточка партнёра{% else %}Регистрация партнёра{% endif %}</p>
+        <h1>{% if is_edit %}{{ partner.name }}{% else %}Новый партнёр{% endif %}</h1>
+        <p class="lead">
+            {% if is_edit %}
+                Измените данные и нажмите «Сохранить» — список партнёров обновится автоматически.
+            {% else %}
+                Заполните сведения о компании. Поля, отмеченные звёздочкой, обязательны.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+{% if form.errors %}
+    <div class="alert alert--error">
+        <strong>Проверьте заполнение формы</strong>
+        <p>Найдены ошибки в полях. Исправьте их — данные не будут сохранены, пока форма не станет корректной.</p>
+        <ul class="alert__list">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li>{{ field.label }}: {{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<form class="partner-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-layout">
+        <div class="form-main">
+            <div class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">Основные сведения</h2>
+                    <p class="panel__hint">Тип влияет на условия сотрудничества, рейтинг ведёт менеджер.</p>
+                </div>
+                <div class="form-grid">
+                    {% include "partners/_field.html" with field=form.name %}
+                    {% include "partners/_field.html" with field=form.partner_type %}
+                    {% include "partners/_field.html" with field=form.rating %}
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel__head">
+                    <h2 class="panel__title">Контакты и реквизиты</h2>
+                    <p class="panel__hint">Эти данные используются для связи с партнёром и в документах.</p>
+                </div>
+                <div class="form-grid">
+                    {% include "partners/_field.html" with field=form.legal_address %}
+                    {% include "partners/_field.html" with field=form.director_full_name %}
+                    {% include "partners/_field.html" with field=form.phone %}
+                    {% include "partners/_field.html" with field=form.email %}
+                    {% include "partners/_field.html" with field=form.inn %}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-aside">
+            <div class="panel panel--soft">
+                <div class="panel__head">
+                    <h2 class="panel__title">Логотип</h2>
+                </div>
+                <div class="logo-preview">
+                    {% if partner.logo %}
+                        <img src="{{ partner.logo.url }}" alt="Логотип {{ partner.name }}">
+                    {% else %}
+                        <span class="logo-preview__initials">{{ partner.initials|default:"СТ" }}</span>
+                    {% endif %}
+                </div>
+                {% include "partners/_field.html" with field=form.logo hide_label=True %}
+            </div>
+
+            <div class="panel panel--info">
+                <div class="panel__head">
+                    <h2 class="panel__title">Подсказки</h2>
+                </div>
+                <ul class="tips">
+                    <li>Скидка не вводится вручную: она рассчитывается по сумме продаж за весь период работы.</li>
+                    <li>Рейтинг — целое число от 0 до 100. Отрицательные значения и буквы недопустимы.</li>
+                    <li>Телефон — только цифры, «+», «-», «(», «)» и пробелы.</li>
+                    <li>Email должен содержать «@» и домен, например partner@example.ru.</li>
+                </ul>
+            </div>
+
+            {% if is_edit %}
+                <a class="btn btn-secondary btn-block" href="{% url 'partners:sales' partner.pk %}">История продаж партнёра</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button class="btn btn-primary btn-lg" type="submit">Сохранить</button>
+        <a class="btn btn-link" href="{% url 'partners:list' %}">Отмена</a>
+        <span class="form-actions__note">Изменения вступят в силу сразу после сохранения.</span>
+    </div>
+</form>
+{% endblock %}

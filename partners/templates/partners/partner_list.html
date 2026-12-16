@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load formatting %}
+
+{% block title %}Партнёры — СВЕТОТЕХ{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div class="page-head__text">
+        <p class="eyebrow">Подсистема учёта партнёров</p>
+        <h1>Партнёры компании</h1>
+        <p class="lead">Дилеры и дистрибьюторы, которые доставляют светотехнику «СВЕТОТЕХ» конечным потребителям. Скидка рассчитывается автоматически по объёму продаж.</p>
+    </div>
+    <div class="page-head__actions">
+        <a class="btn btn-secondary" href="{% url 'partners:export' %}{% if query or selected_type %}?q={{ query|urlencode }}&type={{ selected_type|urlencode }}{% endif %}">Экспорт в CSV</a>
+        <a class="btn btn-primary" href="{% url 'partners:create' %}">Добавить партнёра</a>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <div class="stat__icon">№</div>
+        <div>
+            <strong>{{ stats.partners_total }}</strong>
+            <span>партнёров в базе</span>
+        </div>
+    </div>
+    <div class="stat">
+        <div class="stat__icon">Σ</div>
+        <div>
+            <strong>{{ stats.sold_total|ru_int }}</strong>
+            <span>единиц продано всего</span>
+        </div>
+    </div>
+    <div class="stat">
+        <div class="stat__icon">₽</div>
+        <div>
+            <strong>{{ stats.revenue|ru_money }} ₽</strong>
+            <span>объём реализации</span>
+        </div>
+    </div>
+</div>
+
+<div class="toolbar">
+    <form class="filter-form" id="filter-form" method="get" action="{% url 'partners:list' %}">
+        <div class="search">
+            <label class="visually-hidden" for="search-input">Поиск по наименованию или ФИО директора</label>
+            <input class="input" id="search-input" type="search" name="q" value="{{ query }}" placeholder="Поиск по наименованию или ФИО директора">
+        </div>
+        <label class="visually-hidden" for="type-select">Фильтр по типу партнёра</label>
+        <select class="input select filter-select" id="type-select" name="type">
+            <option value="">Все типы партнёров</option>
+            {% for type in partner_types %}
+                <option value="{{ type.pk }}" {% if selected_type == type.pk|stringformat:"s" %}selected{% endif %}>{{ type.name }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary" type="submit">Найти</button>
+        <a class="btn btn-link" href="{% url 'partners:list' %}">Сбросить</a>
+        <span class="toolbar__hint">Список обновляется автоматически</span>
+    </form>
+</div>
+
+<div class="results" id="results">
+    {% include "partners/_partner_grid.html" %}
+</div>
+{% endblock %}

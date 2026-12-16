@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load formatting %}
+
+{% block title %}Расчёт материала — СВЕТОТЕХ{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'partners:list' %}">Партнёры</a>
+    <span>/</span>
+    <span>Расчёт материала</span>
+</div>
+
+<div class="page-head">
+    <div class="page-head__text">
+        <h1>Потребность в материале</h1>
+        <p class="lead">Метод рассчитывает количество материала для выпуска продукции с учётом коэффициента типа продукции и возможного брака материала.</p>
+    </div>
+</div>
+
+<div class="calc-layout">
+    <form class="panel calc-form" method="post">
+        <div class="panel__head">
+            <h2 class="panel__title">Параметры расчёта</h2>
+            <p class="panel__hint">Выберите типы по их ID, укажите количество продукции и два её параметра.</p>
+        </div>
+
+        {% csrf_token %}
+        <div class="form-grid">
+            {% include "partners/_field.html" with field=form.product_type %}
+            {% include "partners/_field.html" with field=form.material_type %}
+            {% include "partners/_field.html" with field=form.quantity %}
+            {% include "partners/_field.html" with field=form.first_param %}
+            {% include "partners/_field.html" with field=form.second_param %}
+        </div>
+
+        {% for error in form.non_field_errors %}
+            <p class="field-error">{{ error }}</p>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Рассчитать</button>
+            <a class="btn btn-link" href="{% url 'partners:calculator' %}">Сбросить</a>
+        </div>
+    </form>
+
+    <div class="calc-aside">
+        {% if result %}
+            <div class="calc-result">
+                <p class="calc-result__label">Результат расчёта</p>
+                <p class="calc-result__value">{{ result|ru_int }} <small>ед. материала</small></p>
+                <p class="calc-result__text">
+                    Для производства требуется {{ result|ru_int }} единиц материала
+                    (с учётом {{ breakdown.defect_percent|floatformat:"-2" }}% брака).
+                </p>
+                <dl class="calc-breakdown">
+                    <div>
+                        <dt>Тип продукции</dt>
+                        <dd>{{ breakdown.product_type.name }} · коэф. {{ breakdown.product_type.coefficient }}</dd>
+                    </div>
+                    <div>
+                        <dt>Тип материала</dt>
+                        <dd>{{ breakdown.material_type.name }} · брак {{ breakdown.material_type.defect_percent|floatformat:"-2" }}%</dd>
+                    </div>
+                    <div>
+                        <dt>На одну единицу</dt>
+                        <dd>{{ breakdown.per_unit|floatformat:"-3" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Без учёта брака</dt>
+                        <dd>{{ breakdown.gross|floatformat:"-3" }}</dd>
+                    </div>
+                </dl>
+                <p class="calc-result__formula">
+                    Формула: параметр 1 × параметр 2 × коэффициент типа продукции × количество × (1 + процент брака / 100), округление вверх.
+                </p>
+            </div>
+        {% elif error %}
+            <div class="calc-placeholder calc-placeholder--error">
+                <h2>Расчёт не выполнен</h2>
+                <p>{{ error }}</p>
+            </div>
+        {% else %}
+            <div class="calc-placeholder">
+                <h2>Здесь появится результат</h2>
+                <p>Заполните параметры и нажмите «Рассчитать». Если данные некорректны, метод вернёт −1, а форма покажет понятную ошибку.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="reference-grid">
+    <div class="panel panel--table">
+        <div class="panel__head panel__head--row">
+            <div>
+                <h2 class="panel__title">Типы продукции</h2>
+                <p class="panel__hint">Коэффициент учитывает материалоёмкость типа.</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Тип продукции</th>
+                        <th class="num">Коэффициент</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for type in product_types %}
+                        <tr>
+                            <td class="muted">{{ type.pk }}</td>
+                            <td class="strong">{{ type.name }}</td>
+                            <td class="num">{{ type.coefficient }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3" class="muted">Справочник пуст — добавьте типы в панели «Справочники».</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel panel--table">
+        <div class="panel__head panel__head--row">
+            <div>
+                <h2 class="panel__title">Типы материалов</h2>
+                <p class="panel__hint">Процент брака увеличивает потребность в материале.</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Тип материала</th>
+                        <th>Ед.</th>
+                        <th class="num">Брак</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for type in material_types %}
+                        <tr>
+                            <td class="muted">{{ type.pk }}</td>
+                            <td class="strong">{{ type.name }}</td>
+                            <td class="muted">{{ type.unit }}</td>
+                            <td class="num">{{ type.defect_percent|floatformat:"-2" }}%</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="muted">Справочник пуст — добавьте типы в панели «Справочники».</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

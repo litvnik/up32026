@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Вход — СВЕТОТЕХ{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <div class="page-head">
+        <div class="page-head__text">
+            <p class="eyebrow">{% block login_eyebrow %}Авторизация{% endblock %}</p>
+            <h1>{% block login_title %}Вход в систему{% endblock %}</h1>
+            <p class="lead">{% block login_hint %}Введите логин и пароль. Администратор управляет данными, менеджер работает в режиме просмотра.{% endblock %}</p>
+        </div>
+    </div>
+
+    {% if form.errors %}
+        <div class="alert alert--error">Неверный логин или пароль. Проверьте раскладку клавиатуры и попробуйте снова.</div>
+    {% endif %}
+
+    <form class="panel login-form" method="post">
+        {% csrf_token %}
+        <div class="field">
+            <label class="label" for="id_username">Логин</label>
+            <input class="input" type="text" name="username" id="id_username"
+                   value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+            <label class="label" for="id_password">Пароль</label>
+            <input class="input" type="password" name="password" id="id_password"
+                   autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="form-actions">
+            <button class="btn btn-primary btn-lg" type="submit">Войти</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

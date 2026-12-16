@@ -1,0 +1,74 @@
+{% load formatting %}
+
+<div class="results-head">
+    <p class="result-count">
+        {% if query or selected_type %}
+            Найдено: <strong>{{ found_count }}</strong> из {{ stats.partners_total }}
+        {% else %}
+            Всего партнёров: <strong>{{ found_count }}</strong>
+        {% endif %}
+    </p>
+    {% if query or selected_type %}
+        <a class="link-reset" href="{% url 'partners:list' %}">Сбросить фильтры</a>
+    {% endif %}
+</div>
+
+{% if partners %}
+    <div class="partners-grid">
+        {% for partner in partners %}
+            <div class="partner-card">
+                <div class="card-head">
+                    <div class="avatar">
+                        {% if partner.logo %}
+                            <img src="{{ partner.logo.url }}" alt="Логотип {{ partner.name }}">
+                        {% else %}
+                            {{ partner.initials }}
+                        {% endif %}
+                    </div>
+                    <div class="card-title">
+                        <span class="chip">{{ partner.partner_type.name }}</span>
+                        <h3 class="card-name">{{ partner.name }}</h3>
+                    </div>
+                    <div class="discount {% if partner.discount_percent == 0 %}discount--zero{% endif %}">
+                        <small>скидка</small>
+                        {{ partner.discount_percent }}%
+                    </div>
+                </div>
+
+                <dl class="card-meta">
+                    <div class="card-meta__row">
+                        <dt>Директор</dt>
+                        <dd>{{ partner.director_full_name }}</dd>
+                    </div>
+                    <div class="card-meta__row">
+                        <dt>Телефон</dt>
+                        <dd><a class="phone-link" href="tel:{{ partner.phone }}">{{ partner.phone }}</a></dd>
+                    </div>
+                </dl>
+
+                <div class="card-bottom">
+                    <span class="rating">Рейтинг <strong>{{ partner.rating }}</strong></span>
+                    <span class="sold"><strong>{{ partner.total_sold|ru_int }}</strong> продано, ед.</span>
+                </div>
+
+                <a class="btn btn-secondary card-sales" href="{% url 'partners:sales' partner.pk %}">История продаж</a>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        {% if query or selected_type %}
+            <h2>Партнёры по заданным критериям не найдены</h2>
+            <p>Проверьте написание наименования или ФИО директора и выберите другой тип партнёра.</p>
+            <a class="btn btn-secondary" href="{% url 'partners:list' %}">Сбросить фильтры</a>
+        {% else %}
+            <h2>В базе пока нет партнёров</h2>
+            {% if is_admin %}
+                <p>Добавьте первого партнёра, чтобы начать вести учёт.</p>
+                <a class="btn btn-primary" href="{% url 'partners:create' %}">Добавить партнёра</a>
+            {% else %}
+                <p>Партнёров ещё не зарегистрировано. Добавление доступно администратору.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endif %}

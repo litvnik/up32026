@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}СВЕТОТЕХ — учёт партнёров{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="{% url 'partners:list' %}">СВЕТОТЕХ</a>
+
+        {% if user.is_authenticated %}
+            <nav class="main-nav">
+                <a class="nav-link {% if request.resolver_match.url_name == 'list' %}is-active{% endif %}"
+                   href="{% url 'partners:list' %}">Партнёры</a>
+                <a class="nav-link {% if request.resolver_match.url_name == 'calculator' %}is-active{% endif %}"
+                   href="{% url 'partners:calculator' %}">Расчёт материала</a>
+                {% if is_admin %}
+                    <a class="nav-link" href="/admin/">Справочники</a>
+                {% endif %}
+            </nav>
+
+            <div class="user-bar">
+                <span class="user-name">{{ user.username }}</span>
+                <span class="user-role">{{ user_role_label }}</span>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-link" type="submit">Выйти</button>
+                </form>
+            </div>
+        {% else %}
+            <div class="user-bar">
+                <a class="btn btn-secondary" href="{% url 'accounts:login' %}">Войти</a>
+            </div>
+        {% endif %}
+    </div>
+</header>
+
+<main class="page">
+    <div class="container">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert--{{ message.tags|default:'info' }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <span>© 2026 ООО «СВЕТОТЕХ» · подсистема учёта партнёров</span>
+        <span>Учебная практика · ПМ.01 · Django · Литвинов Н.П.</span>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="error-page">
+    <span class="error-page__code">404</span>
+    <h1>Страница не найдена</h1>
+    <p>Возможно, партнёр был удалён или адрес введён с ошибкой. Вернитесь к списку партнёров и повторите действие.</p>
+    <a class="btn btn-primary" href="{% url 'partners:list' %}">К списку партнёров</a>
+</section>
+{% endblock %}

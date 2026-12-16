@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Доступ запрещён — СВЕТОТЕХ{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <span class="error-page__code">403</span>
+    <h1>Недостаточно прав</h1>
+    <p>
+        {% if user.is_authenticated %}
+            Ваша роль — {{ user_role_label }}. Изменение данных и справочники доступны только администратору.
+        {% else %}
+            Войдите в систему, чтобы работать с подсистемой учёта партнёров.
+        {% endif %}
+    </p>
+    <a class="btn btn-secondary" href="{% url 'partners:list' %}">Вернуться к списку</a>
+</div>
+{% endblock %}
